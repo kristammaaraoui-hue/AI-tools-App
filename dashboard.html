@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tools Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      --surface: #111118;
+      --surface-2: #16161f;
+      --card: #1a1a26;
+      --card-hover: #1f1f2e;
+      --border: rgba(0, 240, 255, 0.08);
+      --border-hover: rgba(0, 240, 255, 0.25);
+      --accent: #00f0ff;
+      --accent-dim: rgba(0, 240, 255, 0.12);
+      --accent-glow: rgba(0, 240, 255, 0.06);
+      --green: #00e676;
+      --red: #ff5252;
+      --yellow: #ffd740;
+      --orange: #ff9100;
+      --text: #e0e0ec;
+      --text-dim: #7a7a92;
+      --text-muted: #4a4a60;
+      --mono: 'Space Mono', 'Courier New', monospace;
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --transition: 180ms ease;
+      --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f1f5;
+      --surface: #ffffff;
+      --surface-2: #f5f5fa;
+      --card: #ffffff;
+      --card-hover: #f0f0f8;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 150, 200, 0.3);
+      --accent: #0090aa;
+      --accent-dim: rgba(0, 144, 170, 0.1);
+      --accent-glow: rgba(0, 144, 170, 0.05);
+      --text: #1a1a2e;
+      --text-dim: #5a5a70;
+      --text-muted: #9a9ab0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      background-image: var(--bg-noise);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+    /* Layout */
+    .dashboard { max-width: 1440px; margin: 0 auto; padding: 0 24px 60px; }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--border);
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-logo {
+      font-family: var(--mono); font-size: 22px; font-weight: 700;
+      color: var(--accent); letter-spacing: -0.5px;
+    }
+    .header-logo span { color: var(--text-dim); font-weight: 400; font-size: 14px; margin-left: 8px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-dim); padding: 6px 12px; border-radius: 6px;
+      font-family: var(--mono); font-size: 12px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent-dim); }
+    .export-btn {
+      background: var(--accent-dim); border: 1px solid rgba(0,240,255,0.2);
+      color: var(--accent); padding: 6px 14px; border-radius: 6px;
+      font-family: var(--mono); font-size: 12px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .export-btn:hover { background: rgba(0,240,255,0.2); }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      transition: all var(--transition);
+    }
+    .stat-card:hover { border-color: var(--border-hover); }
+    .stat-label {
+      font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: var(--mono); font-size: 26px; font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Tool of the Day */
+    .totd {
+      background: linear-gradient(135deg, rgba(0,240,255,0.06) 0%, rgba(0,240,255,0.02) 100%);
+      border: 1px solid rgba(0,240,255,0.15); border-radius: var(--radius-lg);
+      padding: 20px 24px; margin-bottom: 24px; display: flex;
+      align-items: center; gap: 20px; position: relative; overflow: hidden;
+    }
+    .totd::before {
+      content: ''; position: absolute; top: -50%; right: -20%;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,240,255,0.08) 0%, transparent 70%);
+    }
+    .totd-badge {
+      font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--accent); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .totd-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: pulse 2s infinite;
+    }
+    .totd-emoji { font-size: 40px; flex-shrink: 0; }
+    .totd-info { flex: 1; z-index: 1; }
+    .totd-name { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+    .totd-desc { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .filter-row {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1; min-width: 200px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 14px; color: var(--text); font-family: var(--mono);
+      font-size: 13px; outline: none; transition: all var(--transition);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 12px; border-radius: 20px; font-size: 12px;
+      font-family: var(--mono); cursor: pointer; border: 1px solid var(--border);
+      background: transparent; color: var(--text-dim);
+      transition: all var(--transition); white-space: nowrap;
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--text-dim); color: var(--text); }
+    .chip.active {
+      background: var(--accent-dim); border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-group { display: flex; align-items: center; gap: 10px; }
+    .toggle-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-family: var(--mono); color: var(--text-dim);
+      cursor: pointer; user-select: none;
+    }
+    .toggle-switch {
+      width: 32px; height: 18px; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      position: relative; transition: all var(--transition); flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--text-muted); transition: all var(--transition);
+    }
+    .toggle-item.active .toggle-switch {
+      background: var(--accent-dim); border-color: var(--accent);
+    }
+    .toggle-item.active .toggle-switch::after {
+      transform: translateX(14px); background: var(--accent);
+    }
+
+    .sort-select {
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--mono); font-size: 12px;
+      padding: 7px 10px; border-radius: 6px; outline: none; cursor: pointer;
+    }
+
+    .filter-count {
+      background: var(--accent); color: var(--bg); font-family: var(--mono);
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px;
+      margin-left: 4px;
+    }
+
+    /* View Switcher */
+    .view-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+    }
+    .view-tabs { display: flex; gap: 4px; }
+    .view-tab {
+      font-family: var(--mono); font-size: 12px; padding: 7px 16px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-dim); cursor: pointer;
+      transition: all var(--transition);
+    }
+    .view-tab:hover { color: var(--text); border-color: var(--text-muted); }
+    .view-tab.active {
+      background: var(--accent-dim); color: var(--accent);
+      border-color: var(--accent);
+    }
+    .results-count { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .tool-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      cursor: pointer; transition: all var(--transition-slow);
+      position: relative; overflow: hidden;
+      animation: fadeInUp 0.4s ease both;
+    }
+    .tool-card:hover {
+      border-color: var(--border-hover); background: var(--card-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 20px var(--accent-glow);
+    }
+    .tool-card:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .card-emoji { font-size: 32px; }
+    .card-category {
+      font-family: var(--mono); font-size: 9px; text-transform: uppercase;
+      letter-spacing: 1.5px; padding: 3px 8px; border-radius: 4px;
+      background: var(--accent-dim); color: var(--accent);
+    }
+    .card-name {
+      font-family: var(--mono); font-size: 16px; font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .card-company { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+    .card-tagline { font-size: 13px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.4; }
+    .card-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .card-stars { color: var(--yellow); font-size: 13px; letter-spacing: 1px; }
+    .card-score { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+    .card-features { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+    .card-feature {
+      font-size: 10px; font-family: var(--mono); padding: 2px 8px;
+      border-radius: 3px; background: var(--surface-2); color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .card-price {
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+    }
+    .card-price.free { color: var(--green); }
+    .card-badges { display: flex; gap: 6px; }
+    .card-badge {
+      font-size: 9px; font-family: var(--mono); padding: 2px 6px;
+      border-radius: 3px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-api { background: rgba(0,230,118,0.1); color: var(--green); }
+    .badge-oss { background: rgba(255,215,64,0.1); color: var(--yellow); }
+
+    /* Comparison Table */
+    .table-wrapper {
+      overflow-x: auto; border: 1px solid var(--border);
+      border-radius: var(--radius-lg); background: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+    .comp-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      min-width: 900px;
+    }
+    .comp-table thead { position: sticky; top: 0; z-index: 10; }
+    .comp-table th {
+      background: var(--surface-2); font-family: var(--mono); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted);
+      padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none; white-space: nowrap;
+      transition: color var(--transition);
+    }
+    .comp-table th:hover { color: var(--text); }
+    .comp-table th.sorted { color: var(--accent); }
+    .comp-table th .sort-arrow { margin-left: 4px; font-size: 10px; }
+    .comp-table td {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      transition: background var(--transition); white-space: nowrap;
+    }
+    .comp-table tr { transition: background var(--transition); cursor: pointer; }
+    .comp-table tbody tr:hover { background: var(--card-hover); }
+    .comp-table tr.pinned { background: var(--accent-dim); }
+    .comp-table tr.pinned:hover { background: rgba(0,240,255,0.15); }
+    .pin-btn {
+      background: none; border: none; cursor: pointer; font-size: 14px;
+      padding: 2px 4px; opacity: 0.4; transition: opacity var(--transition);
+    }
+    .pin-btn:hover, .pin-btn.pinned { opacity: 1; }
+    .heatmap-cell {
+      font-family: var(--mono); font-weight: 600; font-size: 12px;
+      padding: 4px 10px; border-radius: 4px; display: inline-block;
+      min-width: 32px; text-align: center;
+    }
+    .check-cell { font-size: 14px; }
+
+    /* Radar View */
+    .radar-view { display: flex; flex-direction: column; gap: 20px; }
+    .radar-selector {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+    }
+    .radar-chip {
+      font-family: var(--mono); font-size: 11px; padding: 5px 12px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-dim); cursor: pointer;
+      transition: all var(--transition); display: flex; align-items: center; gap: 6px;
+    }
+    .radar-chip:hover { border-color: var(--text-dim); color: var(--text); }
+    .radar-chip.selected {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+    .radar-chip.disabled { opacity: 0.3; cursor: not-allowed; }
+    .radar-container {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 30px;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 450px;
+    }
+    .radar-hint {
+      font-family: var(--mono); font-size: 13px; color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Detail Panel */
+    .panel-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 900; opacity: 0; pointer-events: none;
+      transition: opacity var(--transition-slow);
+    }
+    .panel-overlay.open { opacity: 1; pointer-events: all; }
+    .detail-panel {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 460px; max-width: 100vw; background: var(--surface);
+      border-left: 1px solid var(--border); z-index: 1000;
+      transform: translateX(100%); transition: transform var(--transition-slow);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .detail-panel.open { transform: translateX(0); }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--surface); z-index: 1;
+    }
+    .panel-close {
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+      font-size: 16px; display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .panel-close:hover { color: var(--accent); border-color: var(--accent); }
+    .panel-body { padding: 24px; flex: 1; }
+    .panel-emoji { font-size: 48px; margin-bottom: 12px; }
+    .panel-name { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+    .panel-company { font-size: 14px; color: var(--text-dim); margin-bottom: 6px; }
+    .panel-tagline { font-size: 14px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.5; }
+    .panel-section {
+      margin-bottom: 24px;
+    }
+    .panel-section-title {
+      font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .panel-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .panel-meta-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 14px;
+    }
+    .panel-meta-label { font-size: 10px; color: var(--text-muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+    .panel-meta-value { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .panel-features-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .panel-feature-tag {
+      font-size: 11px; font-family: var(--mono); padding: 4px 10px;
+      border-radius: 4px; background: var(--surface-2); color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .panel-ratings { display: flex; flex-direction: column; gap: 8px; }
+    .panel-rating-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .panel-rating-label { font-size: 12px; color: var(--text-dim); width: 80px; flex-shrink: 0; }
+    .panel-rating-bar-bg {
+      flex: 1; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden;
+    }
+    .panel-rating-bar {
+      height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .panel-rating-val { font-family: var(--mono); font-size: 12px; width: 28px; text-align: right; }
+    .panel-chart { margin-top: 10px; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .card-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .dashboard { padding: 0 14px 40px; }
+      .header { padding: 14px 0; }
+      .filter-row { flex-direction: column; align-items: stretch; }
+      .search-input { min-width: unset; }
+      .card-grid { grid-template-columns: 1fr; }
+      .detail-panel { width: 100vw; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .totd { flex-direction: column; text-align: center; }
+      .radar-container { min-height: 320px; padding: 16px; }
+      .panel-meta { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-bar { grid-template-columns: 1fr; }
+      .stat-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+  <script type="text/babel">
+    const { useState, useMemo, useCallback, useEffect, useRef } = React;
+
+    // ──────────────────── DATA ────────────────────
+    const AI_TOOLS = [
+      {
+        id: 'chatgpt', name: 'ChatGPT', emoji: '🤖', company: 'OpenAI',
+        tagline: 'Conversational AI for writing, coding, analysis and more',
+        category: 'Text', freeTier: true, startingPrice: 20,
+        ratings: { speed: 8, quality: 9, easeOfUse: 9, value: 7, creativity: 8 },
+        features: ['Chat', 'Code gen', 'Vision', 'Plugins', 'DALL·E integration', 'Voice'],
+        releaseYear: 2022, monthlyUsers: 200, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'claude', name: 'Claude', emoji: '🧠', company: 'Anthropic',
+        tagline: 'Safe, helpful AI assistant with extended thinking and long context',
+        category: 'Text', freeTier: true, startingPrice: 20,
+        ratings: { speed: 8, quality: 9, easeOfUse: 9, value: 8, creativity: 8 },
+        features: ['200K context', 'Code gen', 'Analysis', 'Artifacts', 'Vision', 'Extended thinking'],
+        releaseYear: 2023, monthlyUsers: 35, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'gemini', name: 'Gemini', emoji: '♊', company: 'Google',
+        tagline: 'Multimodal AI with native Google ecosystem integration',
+        category: 'Multimodal', freeTier: true, startingPrice: 20,
+        ratings: { speed: 9, quality: 8, easeOfUse: 8, value: 8, creativity: 7 },
+        features: ['Multimodal', 'Google integration', 'Code gen', '1M context', 'Search grounding'],
+        releaseYear: 2023, monthlyUsers: 150, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'copilot', name: 'Copilot', emoji: '✈️', company: 'Microsoft',
+        tagline: 'AI-powered code completion and development assistant',
+        category: 'Coding', freeTier: true, startingPrice: 10,
+        ratings: { speed: 9, quality: 8, easeOfUse: 9, value: 8, creativity: 6 },
+        features: ['Code completion', 'Chat', 'IDE integration', 'Multi-language', 'Docs gen'],
+        releaseYear: 2021, monthlyUsers: 50, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'perplexity', name: 'Perplexity', emoji: '🔍', company: 'Perplexity AI',
+        tagline: 'AI-powered search engine with real-time web citations',
+        category: 'Text', freeTier: true, startingPrice: 20,
+        ratings: { speed: 9, quality: 8, easeOfUse: 10, value: 8, creativity: 5 },
+        features: ['Web search', 'Citations', 'Real-time', 'Academic mode', 'Focus modes'],
+        releaseYear: 2022, monthlyUsers: 15, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'midjourney', name: 'Midjourney', emoji: '🎨', company: 'Midjourney Inc',
+        tagline: 'Premier AI image generation with stunning artistic quality',
+        category: 'Image', freeTier: false, startingPrice: 10,
+        ratings: { speed: 7, quality: 10, easeOfUse: 7, value: 8, creativity: 10 },
+        features: ['Image gen', 'Style control', 'Upscaling', 'Variations', 'Blend'],
+        releaseYear: 2022, monthlyUsers: 16, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'dalle3', name: 'DALL·E 3', emoji: '🖼️', company: 'OpenAI',
+        tagline: 'Text-to-image generation with superior prompt understanding',
+        category: 'Image', freeTier: true, startingPrice: 20,
+        ratings: { speed: 8, quality: 9, easeOfUse: 9, value: 7, creativity: 9 },
+        features: ['Image gen', 'Prompt adherence', 'ChatGPT integration', 'Editing', 'Inpainting'],
+        releaseYear: 2023, monthlyUsers: 40, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'runway', name: 'Runway', emoji: '🎬', company: 'Runway ML',
+        tagline: 'AI-powered creative video generation and editing suite',
+        category: 'Video', freeTier: true, startingPrice: 12,
+        ratings: { speed: 6, quality: 9, easeOfUse: 7, value: 6, creativity: 9 },
+        features: ['Video gen', 'Motion brush', 'Green screen', 'Inpainting', 'Gen-3 Alpha'],
+        releaseYear: 2018, monthlyUsers: 5, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'elevenlabs', name: 'ElevenLabs', emoji: '🎙️', company: 'ElevenLabs',
+        tagline: 'Ultra-realistic AI voice synthesis and cloning platform',
+        category: 'Audio', freeTier: true, startingPrice: 5,
+        ratings: { speed: 8, quality: 10, easeOfUse: 9, value: 7, creativity: 8 },
+        features: ['Voice cloning', 'Text-to-speech', 'Voice design', 'Dubbing', 'SFX gen'],
+        releaseYear: 2022, monthlyUsers: 4, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'cursor', name: 'Cursor', emoji: '⌨️', company: 'Anysphere',
+        tagline: 'AI-first code editor that understands your entire codebase',
+        category: 'Coding', freeTier: true, startingPrice: 20,
+        ratings: { speed: 9, quality: 9, easeOfUse: 8, value: 8, creativity: 7 },
+        features: ['Codebase context', 'Multi-file edits', 'Chat', 'Auto-debug', 'Terminal AI'],
+        releaseYear: 2023, monthlyUsers: 8, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'suno', name: 'Suno', emoji: '🎵', company: 'Suno AI',
+        tagline: 'Generate full songs with vocals and instruments from text',
+        category: 'Audio', freeTier: true, startingPrice: 10,
+        ratings: { speed: 8, quality: 8, easeOfUse: 10, value: 8, creativity: 10 },
+        features: ['Song gen', 'Vocals', 'Lyrics', 'Style control', 'Extend', 'Covers'],
+        releaseYear: 2023, monthlyUsers: 12, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'notionai', name: 'Notion AI', emoji: '📝', company: 'Notion',
+        tagline: 'AI writing and knowledge management built into your workspace',
+        category: 'Productivity', freeTier: false, startingPrice: 10,
+        ratings: { speed: 8, quality: 7, easeOfUse: 9, value: 7, creativity: 6 },
+        features: ['Writing assist', 'Summarize', 'Translate', 'Q&A', 'Autofill tables'],
+        releaseYear: 2023, monthlyUsers: 30, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'grammarly', name: 'Grammarly AI', emoji: '✍️', company: 'Grammarly',
+        tagline: 'AI writing assistant for grammar, tone, and clarity',
+        category: 'Productivity', freeTier: true, startingPrice: 12,
+        ratings: { speed: 9, quality: 8, easeOfUse: 10, value: 7, creativity: 5 },
+        features: ['Grammar check', 'Tone detection', 'Rewrite', 'Plagiarism', 'Browser extension'],
+        releaseYear: 2023, monthlyUsers: 30, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'jasper', name: 'Jasper', emoji: '📣', company: 'Jasper AI',
+        tagline: 'Enterprise AI for marketing content and brand voice',
+        category: 'Text', freeTier: false, startingPrice: 49,
+        ratings: { speed: 8, quality: 7, easeOfUse: 8, value: 5, creativity: 7 },
+        features: ['Marketing copy', 'Brand voice', 'Templates', 'Campaigns', 'Team collab'],
+        releaseYear: 2021, monthlyUsers: 3, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'synthesia', name: 'Synthesia', emoji: '🎭', company: 'Synthesia',
+        tagline: 'AI video generation with realistic digital avatars',
+        category: 'Video', freeTier: false, startingPrice: 22,
+        ratings: { speed: 7, quality: 8, easeOfUse: 9, value: 6, creativity: 7 },
+        features: ['AI avatars', 'Text-to-video', '140+ languages', 'Custom avatars', 'Templates'],
+        releaseYear: 2017, monthlyUsers: 2, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'descript', name: 'Descript', emoji: '🎞️', company: 'Descript',
+        tagline: 'AI-powered video and podcast editing through text',
+        category: 'Video', freeTier: true, startingPrice: 24,
+        ratings: { speed: 7, quality: 8, easeOfUse: 8, value: 7, creativity: 7 },
+        features: ['Text-based editing', 'Transcription', 'Screen record', 'Filler removal', 'Clone voice'],
+        releaseYear: 2017, monthlyUsers: 3, apiAvailable: false, openSource: false
+      },
+      {
+        id: 'heygen', name: 'HeyGen', emoji: '👤', company: 'HeyGen',
+        tagline: 'AI video platform for personalized avatar-based content',
+        category: 'Video', freeTier: true, startingPrice: 24,
+        ratings: { speed: 7, quality: 8, easeOfUse: 8, value: 6, creativity: 7 },
+        features: ['AI avatars', 'Lip sync', 'Translation', 'Templates', 'API access'],
+        releaseYear: 2020, monthlyUsers: 2, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'kling', name: 'Kling', emoji: '🌊', company: 'Kuaishou',
+        tagline: 'Advanced AI video generation with physics-aware motion',
+        category: 'Video', freeTier: true, startingPrice: 8,
+        ratings: { speed: 6, quality: 9, easeOfUse: 7, value: 8, creativity: 9 },
+        features: ['Video gen', 'Motion control', 'Image-to-video', 'Long clips', 'Physics sim'],
+        releaseYear: 2024, monthlyUsers: 6, apiAvailable: true, openSource: false
+      },
+      {
+        id: 'grok', name: 'Grok', emoji: '🚀', company: 'xAI',
+        tagline: 'Conversational AI with real-time X/Twitter integration',
+        category: 'Text', freeTier: true, startingPrice: 8,
+        ratings: { speed: 8, quality: 7, easeOfUse: 8, value: 8, creativity: 7 },
+        features: ['Real-time data', 'X integration', 'Image gen', 'Unfiltered mode', 'DeepSearch'],
+        releaseYear: 2023, monthlyUsers: 10, apiAvailable: true, openSource: true
+      },
+      {
+        id: 'firefly', name: 'Adobe Firefly', emoji: '🔥', company: 'Adobe',
+        tagline: 'Commercially safe AI image generation for creative pros',
+        category: 'Image', freeTier: true, startingPrice: 10,
+        ratings: { speed: 8, quality: 8, easeOfUse: 9, value: 7, creativity: 8 },
+        features: ['Image gen', 'Generative fill', 'Text effects', 'Adobe CC integration', 'Commercial safe'],
+        releaseYear: 2023, monthlyUsers: 20, apiAvailable: true, openSource: false
+      }
+    ];
+
+    const CATEGORIES = ['Text', 'Image', 'Video', 'Audio', 'Coding', 'Productivity', 'Multimodal'];
+    const CHART_COLORS = ['#00f0ff', '#ff5252', '#ffd740', '#00e676', '#bb86fc'];
+    const RATING_DIMS = ['speed', 'quality', 'easeOfUse', 'value', 'creativity'];
+    const RATING_LABELS = ['Speed', 'Quality', 'Ease of Use', 'Value', 'Creativity'];
+
+    // ──────────────────── HELPERS ────────────────────
+    const avgRating = (r) => (r.speed + r.quality + r.easeOfUse + r.value + r.creativity) / 5;
+    const stars = (avg) => {
+      const s5 = avg / 2;
+      return '★'.repeat(Math.floor(s5)) + (s5 % 1 >= 0.5 ? '½' : '') + '☆'.repeat(5 - Math.ceil(s5));
+    };
+    const heatColor = (val, max = 10) => {
+      const ratio = val / max;
+      if (ratio >= 0.8) return { bg: 'rgba(0,230,118,0.15)', color: '#00e676' };
+      if (ratio >= 0.6) return { bg: 'rgba(0,240,255,0.12)', color: '#00f0ff' };
+      if (ratio >= 0.4) return { bg: 'rgba(255,215,64,0.12)', color: '#ffd740' };
+      return { bg: 'rgba(255,82,82,0.12)', color: '#ff5252' };
+    };
+    const toolOfTheDay = () => {
+      const d = new Date();
+      const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      return AI_TOOLS[seed % AI_TOOLS.length];
+    };
+
+    // ──────────────────── RADAR CHART COMPONENT ────────────────────
+    function RadarChart({ tools, width, height }) {
+      const canvasRef = useRef(null);
+      const chartRef = useRef(null);
+      const theme = document.documentElement.getAttribute('data-theme');
+
+      useEffect(() => {
+        if (chartRef.current) chartRef.current.destroy();
+        if (!canvasRef.current || tools.length === 0) return;
+
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        const gridColor = isDark ? 'rgba(0,240,255,0.07)' : 'rgba(0,0,0,0.08)';
+        const labelColor = isDark ? '#8888a0' : '#5a5a70';
+
+        chartRef.current = new Chart(canvasRef.current.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: RATING_LABELS,
+            datasets: tools.map((t, i) => ({
+              label: t.name,
+              data: RATING_DIMS.map(d => t.ratings[d]),
+              borderColor: CHART_COLORS[i % CHART_COLORS.length],
+              backgroundColor: CHART_COLORS[i % CHART_COLORS.length] + '18',
+              pointBackgroundColor: CHART_COLORS[i % CHART_COLORS.length],
+              borderWidth: 2,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            animation: { duration: 600, easing: 'easeOutCubic' },
+            scales: {
+              r: {
+                min: 0, max: 10,
+                ticks: { stepSize: 2, color: labelColor, backdropColor: 'transparent', font: { size: 10 } },
+                grid: { color: gridColor },
+                angleLines: { color: gridColor },
+                pointLabels: { color: labelColor, font: { family: "'Space Mono', monospace", size: 11 } }
+              }
+            },
+            plugins: {
+              legend: {
+                labels: {
+                  color: labelColor,
+                  font: { family: "'DM Sans', sans-serif", size: 12 },
+                  padding: 16, usePointStyle: true, pointStyle: 'circle'
+                }
+              }
+            }
+          }
+        });
+
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [tools, theme]);
+
+      return <canvas ref={canvasRef} width={width} height={height} />;
+    }
+
+    // ──────────────────── STATS BAR ────────────────────
+    function StatsBar({ tools }) {
+      const totalTools = tools.length;
+      const avgR = tools.length ? (tools.reduce((s, t) => s + avgRating(t.ratings), 0) / tools.length).toFixed(1) : '0';
+      const freePct = tools.length ? Math.round(tools.filter(t => t.freeTier).length / tools.length * 100) : 0;
+      const apiPct = tools.length ? Math.round(tools.filter(t => t.apiAvailable).length / tools.length * 100) : 0;
+
+      return (
+        <div className="stats-bar" role="region" aria-label="Summary statistics">
+          <div className="stat-card">
+            <div className="stat-label">Tools Shown</div>
+            <div className="stat-value">{totalTools}</div>
+            <div className="stat-sub">of {AI_TOOLS.length} total</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Avg Rating</div>
+            <div className="stat-value">{avgR}</div>
+            <div className="stat-sub">out of 10</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Free Tier</div>
+            <div className="stat-value">{freePct}%</div>
+            <div className="stat-sub">{tools.filter(t => t.freeTier).length} tools</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">API Access</div>
+            <div className="stat-value">{apiPct}%</div>
+            <div className="stat-sub">{tools.filter(t => t.apiAvailable).length} tools</div>
+          </div>
+        </div>
+      );
+    }
+
+    // ──────────────────── TOOL OF THE DAY ────────────────────
+    function ToolOfTheDay() {
+      const tool = toolOfTheDay();
+      return (
+        <div className="totd" role="region" aria-label="Tool of the day">
+          <div className="totd-emoji">{tool.emoji}</div>
+          <div className="totd-info">
+            <div className="totd-badge">Tool of the Day</div>
+            <div className="totd-name">{tool.name} <span style={{color: 'var(--text-dim)', fontWeight: 400, fontSize: 13}}>by {tool.company}</span></div>
+            <div className="totd-desc">{tool.tagline}</div>
+          </div>
+        </div>
+      );
+    }
+
+    // ──────────────────── FILTER BAR ────────────────────
+    function FilterBar({ state, dispatch }) {
+      const activeCount = state.activeCategories.length
+        + (state.freeTier ? 1 : 0) + (state.apiFilter ? 1 : 0) + (state.ossFilter ? 1 : 0);
+
+      return (
+        <div className="filter-bar" role="search" aria-label="Filter tools">
+          <div className="filter-row">
+            <input
+              className="search-input"
+              type="text"
+              placeholder="Search tools..."
+              value={state.searchQuery}
+              onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
+              aria-label="Search tools by name"
+            />
+            <div style={{display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center'}}>
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat}
+                  className={`chip ${state.activeCategories.includes(cat) ? 'active' : ''}`}
+                  onClick={() => dispatch({ type: 'TOGGLE_CATEGORY', payload: cat })}
+                  aria-pressed={state.activeCategories.includes(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="filter-row" style={{marginTop: 12}}>
+            <div className="toggle-group">
+              <div className={`toggle-item ${state.freeTier ? 'active' : ''}`}
+                   onClick={() => dispatch({ type: 'TOGGLE_FREE' })}
+                   role="switch" aria-checked={state.freeTier} tabIndex={0}
+                   onKeyDown={e => e.key === 'Enter' && dispatch({ type: 'TOGGLE_FREE' })}>
+                <div className="toggle-switch" />
+                <span>Free Tier</span>
+              </div>
+              <div className={`toggle-item ${state.apiFilter ? 'active' : ''}`}
+                   onClick={() => dispatch({ type: 'TOGGLE_API' })}
+                   role="switch" aria-checked={state.apiFilter} tabIndex={0}
+                   onKeyDown={e => e.key === 'Enter' && dispatch({ type: 'TOGGLE_API' })}>
+                <div className="toggle-switch" />
+                <span>API</span>
+              </div>
+              <div className={`toggle-item ${state.ossFilter ? 'active' : ''}`}
+                   onClick={() => dispatch({ type: 'TOGGLE_OSS' })}
+                   role="switch" aria-checked={state.ossFilter} tabIndex={0}
+                   onKeyDown={e => e.key === 'Enter' && dispatch({ type: 'TOGGLE_OSS' })}>
+                <div className="toggle-switch" />
+                <span>Open Source</span>
+              </div>
+            </div>
+            <select className="sort-select" value={state.sortBy} onChange={e => dispatch({ type: 'SET_SORT', payload: e.target.value })} aria-label="Sort by">
+              <option value="rating">Sort: Rating</option>
+              <option value="price">Sort: Price</option>
+              <option value="users">Sort: Users</option>
+              <option value="year">Sort: Year</option>
+              <option value="name">Sort: Name</option>
+            </select>
+            {activeCount > 0 && <span className="filter-count">{activeCount} active</span>}
+          </div>
+        </div>
+      );
+    }
+
+    // ──────────────────── TOOL CARD ────────────────────
+    function ToolCard({ tool, index, onClick }) {
+      const avg = avgRating(tool.ratings);
+      return (
+        <div
+          className="tool-card"
+          style={{animationDelay: `${Math.min(index * 40, 800)}ms`}}
+          onClick={() => onClick(tool.id)}
+          tabIndex={0}
+          role="button"
+          aria-label={`View details for ${tool.name}`}
+          onKeyDown={e => e.key === 'Enter' && onClick(tool.id)}
+        >
+          <div className="card-top">
+            <div className="card-emoji">{tool.emoji}</div>
+            <div className="card-category">{tool.category}</div>
+          </div>
+          <div className="card-name">{tool.name}</div>
+          <div className="card-company">{tool.company}</div>
+          <div className="card-tagline">{tool.tagline}</div>
+          <div className="card-rating">
+            <span className="card-stars">{stars(avg)}</span>
+            <span className="card-score">{avg.toFixed(1)}/10</span>
+          </div>
+          <div className="card-features">
+            {tool.features.slice(0, 3).map(f => <span key={f} className="card-feature">{f}</span>)}
+          </div>
+          <div className="card-footer">
+            <span className={`card-price ${tool.freeTier && tool.startingPrice === 0 ? 'free' : ''}`}>
+              {tool.freeTier ? (tool.startingPrice > 0 ? `Free / $${tool.startingPrice}/mo` : 'Free') : `$${tool.startingPrice}/mo`}
+            </span>
+            <div className="card-badges">
+              {tool.apiAvailable && <span className="card-badge badge-api">API</span>}
+              {tool.openSource && <span className="card-badge badge-oss">OSS</span>}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ──────────────────── CARD GRID ────────────────────
+    function CardGrid({ tools, onSelectTool }) {
+      if (tools.length === 0) return <div className="radar-hint">No tools match your filters.</div>;
+      return (
+        <div className="card-grid" role="list">
+          {tools.map((t, i) => <ToolCard key={t.id} tool={t} index={i} onClick={onSelectTool} />)}
+        </div>
+      );
+    }
+
+    // ──────────────────── COMPARISON TABLE ────────────────────
+    function ComparisonTable({ tools, onSelectTool, pinnedIds, onTogglePin, sortBy, sortDir, onSort }) {
+      const columns = [
+        { key: 'pin', label: '📌', sortable: false },
+        { key: 'name', label: 'Tool', sortable: true },
+        { key: 'category', label: 'Category', sortable: true },
+        { key: 'company', label: 'Company', sortable: true },
+        { key: 'rating', label: 'Avg Rating', sortable: true },
+        { key: 'speed', label: 'Speed', sortable: true },
+        { key: 'quality', label: 'Quality', sortable: true },
+        { key: 'easeOfUse', label: 'Ease', sortable: true },
+        { key: 'value', label: 'Value', sortable: true },
+        { key: 'creativity', label: 'Creative', sortable: true },
+        { key: 'price', label: 'Price', sortable: true },
+        { key: 'users', label: 'Users (M)', sortable: true },
+        { key: 'year', label: 'Year', sortable: true },
+        { key: 'free', label: 'Free', sortable: false },
+        { key: 'api', label: 'API', sortable: false },
+        { key: 'oss', label: 'OSS', sortable: false },
+      ];
+
+      const sorted = useMemo(() => {
+        const pinned = tools.filter(t => pinnedIds.includes(t.id));
+        const rest = tools.filter(t => !pinnedIds.includes(t.id));
+        return [...pinned, ...rest];
+      }, [tools, pinnedIds]);
+
+      return (
+        <div className="table-wrapper">
+          <table className="comp-table" role="table">
+            <thead>
+              <tr>
+                {columns.map(col => (
+                  <th key={col.key}
+                    className={sortBy === col.key ? 'sorted' : ''}
+                    onClick={() => col.sortable && onSort(col.key)}
+                    aria-sort={sortBy === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  >
+                    {col.label}
+                    {col.sortable && sortBy === col.key && (
+                      <span className="sort-arrow">{sortDir === 'asc' ? '▲' : '▼'}</span>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map(t => {
+                const avg = avgRating(t.ratings);
+                const isPinned = pinnedIds.includes(t.id);
+                return (
+                  <tr key={t.id} className={isPinned ? 'pinned' : ''} onClick={() => onSelectTool(t.id)}>
+                    <td>
+                      <button className={`pin-btn ${isPinned ? 'pinned' : ''}`}
+                        onClick={e => { e.stopPropagation(); onTogglePin(t.id); }}
+                        aria-label={isPinned ? 'Unpin tool' : 'Pin tool'}>
+                        {isPinned ? '📌' : '○'}
+                      </button>
+                    </td>
+                    <td style={{fontFamily: 'var(--mono)', fontWeight: 600}}>
+                      <span style={{marginRight: 6}}>{t.emoji}</span>{t.name}
+                    </td>
+                    <td><span className="card-category" style={{fontSize: 9}}>{t.category}</span></td>
+                    <td style={{color: 'var(--text-dim)'}}>{t.company}</td>
+                    <td>
+                      <span className="heatmap-cell" style={(() => { const h = heatColor(avg); return {background: h.bg, color: h.color}; })()}>
+                        {avg.toFixed(1)}
+                      </span>
+                    </td>
+                    {RATING_DIMS.map(d => (
+                      <td key={d}>
+                        <span className="heatmap-cell" style={(() => { const h = heatColor(t.ratings[d]); return {background: h.bg, color: h.color}; })()}>
+                          {t.ratings[d]}
+                        </span>
+                      </td>
+                    ))}
+                    <td style={{fontFamily: 'var(--mono)', fontSize: 12}}>
+                      {t.freeTier ? `Free/$${t.startingPrice}` : `$${t.startingPrice}`}
+                    </td>
+                    <td style={{fontFamily: 'var(--mono)', fontSize: 12}}>{t.monthlyUsers}M</td>
+                    <td style={{fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text-dim)'}}>{t.releaseYear}</td>
+                    <td className="check-cell">{t.freeTier ? '✅' : '—'}</td>
+                    <td className="check-cell">{t.apiAvailable ? '✅' : '—'}</td>
+                    <td className="check-cell">{t.openSource ? '✅' : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    // ──────────────────── RADAR VIEW ────────────────────
+    function RadarView({ tools, chartIds, onToggleChart }) {
+      const selectedTools = useMemo(() => tools.filter(t => chartIds.includes(t.id)), [tools, chartIds]);
+
+      return (
+        <div className="radar-view">
+          <div className="radar-selector">
+            <span style={{fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text-muted)', marginRight: 8, alignSelf: 'center'}}>
+              Select up to 5:
+            </span>
+            {tools.map(t => {
+              const isSelected = chartIds.includes(t.id);
+              const isDisabled = !isSelected && chartIds.length >= 5;
+              return (
+                <button
+                  key={t.id}
+                  className={`radar-chip ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}`}
+                  onClick={() => !isDisabled && onToggleChart(t.id)}
+                  disabled={isDisabled}
+                  aria-pressed={isSelected}
+                >
+                  <span>{t.emoji}</span> {t.name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="radar-container">
+            {selectedTools.length === 0 ? (
+              <div className="radar-hint">Select tools above to compare their ratings on a radar chart</div>
+            ) : (
+              <div style={{width: '100%', maxWidth: 550}}>
+                <RadarChart tools={selectedTools} width={550} height={550} />
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ──────────────────── DETAIL PANEL ────────────────────
+    function DetailPanel({ tool, onClose }) {
+      const panelRef = useRef(null);
+
+      useEffect(() => {
+        if (!tool) return;
+        const handler = (e) => { if (e.key === 'Escape') onClose(); };
+        document.addEventListener('keydown', handler);
+        document.body.style.overflow = 'hidden';
+        return () => {
+          document.removeEventListener('keydown', handler);
+          document.body.style.overflow = '';
+        };
+      }, [tool, onClose]);
+
+      if (!tool) return null;
+      const avg = avgRating(tool.ratings);
+
+      return (
+        <>
+          <div className={`panel-overlay ${tool ? 'open' : ''}`} onClick={onClose} />
+          <div className={`detail-panel ${tool ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label={`${tool.name} details`} ref={panelRef}>
+            <div className="panel-header">
+              <span style={{fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text-muted)', letterSpacing: 1.5, textTransform: 'uppercase'}}>Tool Details</span>
+              <button className="panel-close" onClick={onClose} aria-label="Close panel">✕</button>
+            </div>
+            <div className="panel-body">
+              <div className="panel-emoji">{tool.emoji}</div>
+              <div className="panel-name">{tool.name}</div>
+              <div className="panel-company">{tool.company} · {tool.category} · {tool.releaseYear}</div>
+              <div className="panel-tagline">{tool.tagline}</div>
+
+              <div className="panel-section">
+                <div className="panel-section-title">Key Metrics</div>
+                <div className="panel-meta">
+                  <div className="panel-meta-item">
+                    <div className="panel-meta-label">Avg Rating</div>
+                    <div className="panel-meta-value" style={{color: 'var(--accent)'}}>{avg.toFixed(1)}/10</div>
+                  </div>
+                  <div className="panel-meta-item">
+                    <div className="panel-meta-label">Monthly Users</div>
+                    <div className="panel-meta-value">{tool.monthlyUsers}M</div>
+                  </div>
+                  <div className="panel-meta-item">
+                    <div className="panel-meta-label">Pricing</div>
+                    <div className="panel-meta-value">{tool.freeTier ? `Free / $${tool.startingPrice}` : `$${tool.startingPrice}/mo`}</div>
+                  </div>
+                  <div className="panel-meta-item">
+                    <div className="panel-meta-label">Since</div>
+                    <div className="panel-meta-value">{tool.releaseYear}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="panel-section">
+                <div className="panel-section-title">Ratings</div>
+                <div className="panel-ratings">
+                  {RATING_DIMS.map((d, i) => {
+                    const val = tool.ratings[d];
+                    const h = heatColor(val);
+                    return (
+                      <div key={d} className="panel-rating-row">
+                        <span className="panel-rating-label">{RATING_LABELS[i]}</span>
+                        <div className="panel-rating-bar-bg">
+                          <div className="panel-rating-bar" style={{width: `${val * 10}%`, background: h.color}} />
+                        </div>
+                        <span className="panel-rating-val" style={{color: h.color}}>{val}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="panel-section panel-chart">
+                <div className="panel-section-title">Radar Profile</div>
+                <RadarChart tools={[tool]} width={380} height={380} />
+              </div>
+
+              <div className="panel-section">
+                <div className="panel-section-title">Features</div>
+                <div className="panel-features-list">
+                  {tool.features.map(f => <span key={f} className="panel-feature-tag">{f}</span>)}
+                </div>
+              </div>
+
+              <div className="panel-section">
+                <div className="panel-section-title">Availability</div>
+                <div style={{display: 'flex', gap: 12, flexWrap: 'wrap'}}>
+                  <span className="panel-feature-tag" style={tool.freeTier ? {borderColor: 'rgba(0,230,118,0.3)', color: 'var(--green)'} : {}}>
+                    {tool.freeTier ? '✓ Free Tier' : '✗ No Free Tier'}
+                  </span>
+                  <span className="panel-feature-tag" style={tool.apiAvailable ? {borderColor: 'rgba(0,240,255,0.3)', color: 'var(--accent)'} : {}}>
+                    {tool.apiAvailable ? '✓ API Access' : '✗ No API'}
+                  </span>
+                  <span className="panel-feature-tag" style={tool.openSource ? {borderColor: 'rgba(255,215,64,0.3)', color: 'var(--yellow)'} : {}}>
+                    {tool.openSource ? '✓ Open Source' : '✗ Proprietary'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // ──────────────────── CSV EXPORT ────────────────────
+    function exportCSV(tools) {
+      const headers = ['Name','Company','Category','Avg Rating','Speed','Quality','Ease of Use','Value','Creativity','Starting Price','Free Tier','Monthly Users (M)','Release Year','API','Open Source'];
+      const rows = tools.map(t => [
+        t.name, t.company, t.category, avgRating(t.ratings).toFixed(1),
+        t.ratings.speed, t.ratings.quality, t.ratings.easeOfUse, t.ratings.value, t.ratings.creativity,
+        t.startingPrice, t.freeTier ? 'Yes' : 'No', t.monthlyUsers, t.releaseYear,
+        t.apiAvailable ? 'Yes' : 'No', t.openSource ? 'Yes' : 'No'
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ai-tools-comparison.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ──────────────────── REDUCER ────────────────────
+    function reducer(state, action) {
+      switch (action.type) {
+        case 'SET_VIEW': return { ...state, view: action.payload };
+        case 'SET_SEARCH': return { ...state, searchQuery: action.payload };
+        case 'TOGGLE_CATEGORY': {
+          const cats = state.activeCategories.includes(action.payload)
+            ? state.activeCategories.filter(c => c !== action.payload)
+            : [...state.activeCategories, action.payload];
+          return { ...state, activeCategories: cats };
+        }
+        case 'TOGGLE_FREE': return { ...state, freeTier: !state.freeTier };
+        case 'TOGGLE_API': return { ...state, apiFilter: !state.apiFilter };
+        case 'TOGGLE_OSS': return { ...state, ossFilter: !state.ossFilter };
+        case 'SET_SORT': return { ...state, sortBy: action.payload };
+        case 'TABLE_SORT': {
+          const dir = state.tableSortKey === action.payload && state.tableSortDir === 'desc' ? 'asc' : 'desc';
+          return { ...state, tableSortKey: action.payload, tableSortDir: dir };
+        }
+        case 'SELECT_TOOL': return { ...state, selectedToolId: action.payload };
+        case 'CLOSE_PANEL': return { ...state, selectedToolId: null };
+        case 'TOGGLE_PIN': {
+          const pins = state.pinnedIds.includes(action.payload)
+            ? state.pinnedIds.filter(id => id !== action.payload)
+            : state.pinnedIds.length < 4 ? [...state.pinnedIds, action.payload] : state.pinnedIds;
+          return { ...state, pinnedIds: pins };
+        }
+        case 'TOGGLE_CHART': {
+          const ids = state.chartIds.includes(action.payload)
+            ? state.chartIds.filter(id => id !== action.payload)
+            : state.chartIds.length < 5 ? [...state.chartIds, action.payload] : state.chartIds;
+          return { ...state, chartIds: ids };
+        }
+        case 'TOGGLE_THEME': return { ...state, theme: state.theme === 'dark' ? 'light' : 'dark' };
+        default: return state;
+      }
+    }
+
+    const initialState = {
+      view: 'grid',
+      searchQuery: '',
+      activeCategories: [],
+      freeTier: false,
+      apiFilter: false,
+      ossFilter: false,
+      sortBy: 'rating',
+      tableSortKey: 'rating',
+      tableSortDir: 'desc',
+      selectedToolId: null,
+      pinnedIds: [],
+      chartIds: [],
+      theme: 'dark'
+    };
+
+    // ──────────────────── APP ────────────────────
+    function App() {
+      const [state, dispatch] = React.useReducer(reducer, initialState);
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', state.theme);
+      }, [state.theme]);
+
+      const filteredTools = useMemo(() => {
+        let result = [...AI_TOOLS];
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          result = result.filter(t =>
+            t.name.toLowerCase().includes(q) ||
+            t.company.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q) ||
+            t.features.some(f => f.toLowerCase().includes(q))
+          );
+        }
+        if (state.activeCategories.length > 0) {
+          result = result.filter(t => state.activeCategories.includes(t.category));
+        }
+        if (state.freeTier) result = result.filter(t => t.freeTier);
+        if (state.apiFilter) result = result.filter(t => t.apiAvailable);
+        if (state.ossFilter) result = result.filter(t => t.openSource);
+
+        const sortKey = state.view === 'table' ? state.tableSortKey : state.sortBy;
+        const sortDir = state.view === 'table' ? state.tableSortDir : 'desc';
+        const dir = sortDir === 'desc' ? -1 : 1;
+
+        result.sort((a, b) => {
+          let va, vb;
+          switch (sortKey) {
+            case 'rating': va = avgRating(a.ratings); vb = avgRating(b.ratings); break;
+            case 'price': va = a.startingPrice; vb = b.startingPrice; break;
+            case 'users': va = a.monthlyUsers; vb = b.monthlyUsers; break;
+            case 'year': va = a.releaseYear; vb = b.releaseYear; break;
+            case 'name': return dir * a.name.localeCompare(b.name);
+            case 'category': return dir * a.category.localeCompare(b.category);
+            case 'company': return dir * a.company.localeCompare(b.company);
+            case 'speed': va = a.ratings.speed; vb = b.ratings.speed; break;
+            case 'quality': va = a.ratings.quality; vb = b.ratings.quality; break;
+            case 'easeOfUse': va = a.ratings.easeOfUse; vb = b.ratings.easeOfUse; break;
+            case 'value': va = a.ratings.value; vb = b.ratings.value; break;
+            case 'creativity': va = a.ratings.creativity; vb = b.ratings.creativity; break;
+            default: va = avgRating(a.ratings); vb = avgRating(b.ratings);
+          }
+          return dir * (va - vb);
+        });
+        return result;
+      }, [state.searchQuery, state.activeCategories, state.freeTier, state.apiFilter, state.ossFilter, state.sortBy, state.view, state.tableSortKey, state.tableSortDir]);
+
+      const selectedTool = state.selectedToolId ? AI_TOOLS.find(t => t.id === state.selectedToolId) : null;
+
+      const onSelectTool = useCallback((id) => dispatch({ type: 'SELECT_TOOL', payload: id }), []);
+      const onClosePanel = useCallback(() => dispatch({ type: 'CLOSE_PANEL' }), []);
+
+      return (
+        <div className="dashboard">
+          <header className="header">
+            <div className="header-left">
+              <div className="header-logo">
+                AI:TOOLS<span>Command Center</span>
+              </div>
+            </div>
+            <div className="header-right">
+              <button className="export-btn" onClick={() => exportCSV(filteredTools)} aria-label="Export as CSV">
+                ↓ CSV
+              </button>
+              <button className="theme-toggle" onClick={() => dispatch({ type: 'TOGGLE_THEME' })} aria-label="Toggle theme">
+                {state.theme === 'dark' ? '☀ Light' : '◑ Dark'}
+              </button>
+            </div>
+          </header>
+
+          <ToolOfTheDay />
+          <StatsBar tools={filteredTools} />
+          <FilterBar state={state} dispatch={dispatch} />
+
+          <div className="view-bar">
+            <div className="view-tabs" role="tablist">
+              {[['grid', '▦ Grid'], ['table', '☰ Table'], ['radar', '◎ Radar']].map(([v, label]) => (
+                <button
+                  key={v}
+                  className={`view-tab ${state.view === v ? 'active' : ''}`}
+                  onClick={() => dispatch({ type: 'SET_VIEW', payload: v })}
+                  role="tab"
+                  aria-selected={state.view === v}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="results-count">{filteredTools.length} tools</div>
+          </div>
+
+          {state.view === 'grid' && <CardGrid tools={filteredTools} onSelectTool={onSelectTool} />}
+          {state.view === 'table' && (
+            <ComparisonTable
+              tools={filteredTools}
+              onSelectTool={onSelectTool}
+              pinnedIds={state.pinnedIds}
+              onTogglePin={(id) => dispatch({ type: 'TOGGLE_PIN', payload: id })}
+              sortBy={state.tableSortKey}
+              sortDir={state.tableSortDir}
+              onSort={(key) => dispatch({ type: 'TABLE_SORT', payload: key })}
+            />
+          )}
+          {state.view === 'radar' && (
+            <RadarView
+              tools={filteredTools}
+              chartIds={state.chartIds}
+              onToggleChart={(id) => dispatch({ type: 'TOGGLE_CHART', payload: id })}
+            />
+          )}
+
+          <DetailPanel tool={selectedTool} onClose={onClosePanel} />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
